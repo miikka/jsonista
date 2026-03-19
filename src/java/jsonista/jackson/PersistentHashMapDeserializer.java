@@ -50,7 +50,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     Object[] entries = new Object[32];
     int size = 0;
     boolean hasDuplicateStringKeys = false;
-    HashSet<String> seenKeys = _stringKeys ? new HashSet<>(16) : null;
+    HashSet<String> seenKeys = null;
     String fieldName;
     while ((fieldName = p.nextFieldName()) != null) {
       Object key = _stringKeys ? fieldName : _keyDeserializer.deserializeKey(fieldName, ctxt);
@@ -61,8 +61,18 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         entries[i] = key;
         entries[i + 1] = value;
         size++;
-        if (seenKeys != null && !hasDuplicateStringKeys && !seenKeys.add(fieldName)) {
-          hasDuplicateStringKeys = true;
+        if (_stringKeys && !hasDuplicateStringKeys) {
+          if (seenKeys == null) {
+            if (size == 5) {
+              seenKeys = new HashSet<>(16);
+              for (int j = 0; j < i; j += 2) {
+                seenKeys.add((String) entries[j]);
+              }
+              hasDuplicateStringKeys = !seenKeys.add(fieldName);
+            }
+          } else if (!seenKeys.add(fieldName)) {
+            hasDuplicateStringKeys = true;
+          }
         }
       } else {
         ITransientMap t = PersistentHashMap.EMPTY.asTransient();
@@ -81,7 +91,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     }
 
     Object[] result = Arrays.copyOf(entries, size << 1);
-    if (seenKeys != null && !hasDuplicateStringKeys) {
+    if (_stringKeys && size >= 5 && !hasDuplicateStringKeys) {
       return (Map<String, Object>) new PersistentArrayMap(result);
     }
     return (Map<String, Object>) PersistentArrayMap.createAsIfByAssoc(result);
