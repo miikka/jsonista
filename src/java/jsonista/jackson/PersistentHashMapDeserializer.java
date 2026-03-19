@@ -12,10 +12,25 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Map;
 
 public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, Object>> implements ContextualDeserializer {
+
+  private static boolean addSeenKey(String[] seenKeys, String key) {
+    int mask = seenKeys.length - 1;
+    int index = key.hashCode() & mask;
+    while (true) {
+      String seen = seenKeys[index];
+      if (seen == null) {
+        seenKeys[index] = key;
+        return true;
+      }
+      if (seen.equals(key)) {
+        return false;
+      }
+      index = (index + 1) & mask;
+    }
+  }
 
   private KeyDeserializer _keyDeserializer;
   private JsonDeserializer<?> _valueDeserializer;
@@ -50,7 +65,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     Object[] entries = new Object[32];
     int size = 0;
     boolean hasDuplicateStringKeys = false;
-    HashSet<String> seenKeys = null;
+    String[] seenKeys = null;
     String fieldName;
     while ((fieldName = p.nextFieldName()) != null) {
       Object key = _stringKeys ? fieldName : _keyDeserializer.deserializeKey(fieldName, ctxt);
@@ -64,13 +79,13 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         if (_stringKeys && !hasDuplicateStringKeys) {
           if (seenKeys == null) {
             if (size == 8) {
-              seenKeys = new HashSet<>(16);
+              seenKeys = new String[32];
               for (int j = 0; j < i; j += 2) {
-                seenKeys.add((String) entries[j]);
+                addSeenKey(seenKeys, (String) entries[j]);
               }
-              hasDuplicateStringKeys = !seenKeys.add(fieldName);
+              hasDuplicateStringKeys = !addSeenKey(seenKeys, fieldName);
             }
-          } else if (!seenKeys.add(fieldName)) {
+          } else if (!addSeenKey(seenKeys, fieldName)) {
             hasDuplicateStringKeys = true;
           }
         }
