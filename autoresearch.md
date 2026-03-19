@@ -39,3 +39,5 @@ Optimize JSON decoding throughput in jsonista, measured by `scripts/bench-target
 - Attempted to contextualize and cache value deserializers in `TaggedValueOrPersistentVectorDeserializer` / `ArrayListDeserializer`; benchmark regressed and was discarded.
 - Attempted to restructure tagged-vector decode to avoid transient-vector setup before checking the first element; benchmark regressed and was discarded.
 - **Win:** `PersistentHashMapDeserializer` now uses a small-map fast path: collect key/value pairs into an array and return `PersistentArrayMap.createAsIfByAssoc(...)`, falling back to transient `PersistentHashMap` only for larger objects. Raising the cutoff from 8 to 16 entries improved results further, which fits the benchmark's many nested objects with sub-16 field counts.
+- A dynamic exact-capacity array strategy for common small-map sizes looked good in one run but lost on follow-up reruns; discarded to avoid overfitting.
+- **Win:** Switching the `PersistentHashMapDeserializer` object loop to `JsonParser.nextFieldName()` shaved a bit more overhead off field iteration while preserving the existing small-map fast path.

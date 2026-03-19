@@ -46,8 +46,9 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
   public Map<String, Object> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
     Object[] entries = new Object[32];
     int size = 0;
-    while (p.nextToken() != JsonToken.END_OBJECT) {
-      Object key = _keyDeserializer.deserializeKey(p.getCurrentName(), ctxt);
+    String fieldName;
+    while ((fieldName = p.nextFieldName()) != null) {
+      Object key = _keyDeserializer.deserializeKey(fieldName, ctxt);
       p.nextToken();
       Object value = _valueDeserializer.deserialize(p, ctxt);
       if (size < 16) {
@@ -61,8 +62,8 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
           t = t.assoc(entries[i], entries[i + 1]);
         }
         t = t.assoc(key, value);
-        while (p.nextToken() != JsonToken.END_OBJECT) {
-          Object nextKey = _keyDeserializer.deserializeKey(p.getCurrentName(), ctxt);
+        while ((fieldName = p.nextFieldName()) != null) {
+          Object nextKey = _keyDeserializer.deserializeKey(fieldName, ctxt);
           p.nextToken();
           Object nextValue = _valueDeserializer.deserialize(p, ctxt);
           t = t.assoc(nextKey, nextValue);
