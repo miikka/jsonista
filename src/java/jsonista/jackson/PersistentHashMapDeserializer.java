@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Map;
 
 public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, Object>> implements ContextualDeserializer {
@@ -48,6 +49,8 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
   public Map<String, Object> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
     Object[] entries = new Object[32];
     int size = 0;
+    boolean hasDuplicateStringKeys = false;
+    HashSet<String> seenKeys = _stringKeys ? new HashSet<>(16) : null;
     String fieldName;
     while ((fieldName = p.nextFieldName()) != null) {
       Object key = _stringKeys ? fieldName : _keyDeserializer.deserializeKey(fieldName, ctxt);
@@ -58,6 +61,9 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         entries[i] = key;
         entries[i + 1] = value;
         size++;
+        if (seenKeys != null && !hasDuplicateStringKeys && !seenKeys.add(fieldName)) {
+          hasDuplicateStringKeys = true;
+        }
       } else {
         ITransientMap t = PersistentHashMap.EMPTY.asTransient();
         for (int i = 0; i < size << 1; i += 2) {
@@ -74,6 +80,10 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
       }
     }
 
-    return (Map<String, Object>) PersistentArrayMap.createAsIfByAssoc(Arrays.copyOf(entries, size << 1));
+    Object[] result = Arrays.copyOf(entries, size << 1);
+    if (seenKeys != null && !hasDuplicateStringKeys) {
+      return (Map<String, Object>) new PersistentArrayMap(result);
+    }
+    return (Map<String, Object>) PersistentArrayMap.createAsIfByAssoc(result);
   }
 }
