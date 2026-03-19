@@ -18,6 +18,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
 
   private KeyDeserializer _keyDeserializer;
   private JsonDeserializer<?> _valueDeserializer;
+  private boolean _stringKeys;
 
   public PersistentHashMapDeserializer() {
     super(Map.class);
@@ -27,6 +28,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     this();
     _keyDeserializer = keyDeser;
     _valueDeserializer = valueDeser;
+    _stringKeys = keyDeser != null && "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$StringKD".equals(keyDeser.getClass().getName());
   }
 
   protected PersistentHashMapDeserializer withResolved(KeyDeserializer keyDeser, JsonDeserializer<?> valueDeser) {
@@ -48,7 +50,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     int size = 0;
     String fieldName;
     while ((fieldName = p.nextFieldName()) != null) {
-      Object key = _keyDeserializer.deserializeKey(fieldName, ctxt);
+      Object key = _stringKeys ? fieldName : _keyDeserializer.deserializeKey(fieldName, ctxt);
       p.nextToken();
       Object value = _valueDeserializer.deserialize(p, ctxt);
       if (size < 16) {
@@ -63,7 +65,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         }
         t = t.assoc(key, value);
         while ((fieldName = p.nextFieldName()) != null) {
-          Object nextKey = _keyDeserializer.deserializeKey(fieldName, ctxt);
+          Object nextKey = _stringKeys ? fieldName : _keyDeserializer.deserializeKey(fieldName, ctxt);
           p.nextToken();
           Object nextValue = _valueDeserializer.deserialize(p, ctxt);
           t = t.assoc(nextKey, nextValue);
