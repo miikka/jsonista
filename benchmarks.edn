@@ -1,12 +1,12 @@
 {:benchmarks [{:name :encode
                :ns jsonista.jmh
-               :fn [encode-data-json encode-cheshire encode-jsonista encode-jackson #_encode-jsonista-fast]
+               :fn [#_encode-data-json #_encode-cheshire encode-jsonista #_encode-jackson #_encode-jsonista-fast]
                :args [:state/edn]}
               {:name :decode
                :ns jsonista.jmh
-               :fn [decode-data-json decode-cheshire decode-jsonista decode-jackson #_decode-jsonista-fast]
+               :fn [#_decode-data-json #_decode-cheshire decode-jsonista #_decode-jackson #_decode-jsonista-fast]
                :args [:state/json]}]
  :states {:json {:fn jsonista.jmh/json-data, :args [:param/size]}
           :edn {:fn jsonista.jmh/edn-data, :args [:param/size]}}
- :params {:size ["10b" "100b" "1k" "10k" "100k"]}
+ :params {:size [#_"10b" #_"100b" #_"1k" "10k" #_"100k"]}
  :options {:jmh/default {:fork {:jvm {:append-args ["-Dclojure.compiler.direct-linking=true"]}}}}}
