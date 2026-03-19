@@ -1,0 +1,41 @@
+# Autoresearch: JSON decode performance
+
+## Objective
+Optimize JSON decoding throughput in jsonista, measured by `scripts/bench-target.sh`. The target benchmark returns decode throughput in ops/s, so higher is better. Preserve correctness by ensuring the full test suite passes with `lein do clean, test`.
+
+## Metrics
+- **Primary**: `ops_per_s` (ops/s, higher is better)
+- **Secondary**: benchmark wall time, test suite status
+
+## How to Run
+`./autoresearch.sh` — runs the decode benchmark repeatedly, reports the median as `METRIC ops_per_s=<number>`.
+
+## Files in Scope
+- `src/java/jsonista/jackson/PersistentHashMapDeserializer.java` — Clojure map deserializer used on decode path
+- `src/java/jsonista/jackson/PersistentVectorDeserializer.java` — Clojure vector deserializer used on decode path
+- `src/java/jsonista/jackson/HashMapDeserializer.java` — Java map deserializer used by fast mapper paths
+- `src/java/jsonista/jackson/ArrayListDeserializer.java` — Java list deserializer used by fast mapper paths
+- `src/clj/jsonista/core.clj` — mapper/module wiring and read API
+- `test/jsonista/jmh.clj` — benchmark definitions if benchmark instrumentation needs adjustment
+- `scripts/bench-target.sh` — existing target benchmark command
+- `autoresearch.sh` — benchmark harness for autoresearch
+- `autoresearch.checks.sh` — correctness checks
+
+## Off Limits
+- Public API behavior
+- Dependency versions
+- Unrelated encode-path changes unless required for decode optimization
+- Documentation unrelated to autoresearch bookkeeping
+
+## Constraints
+- Keep JSON decoding semantics unchanged
+- `scripts/bench-target.sh` is the primary benchmark
+- `lein do clean, test` must pass for any kept change
+- No new dependencies
+
+## What's Been Tried
+- Baseline median (3 runs): `13244.35 ops/s`.
+- Initial source review suggests the hot path is in the custom Jackson deserializers for persistent maps/vectors and possibly mapper configuration overhead.
+- Attempted to contextualize and cache value deserializers in `TaggedValueOrPersistentVectorDeserializer` / `ArrayListDeserializer`; benchmark regressed and was discarded.
+- Attempted to restructure tagged-vector decode to avoid transient-vector setup before checking the first element; benchmark regressed and was discarded.
+- **Win:** `PersistentHashMapDeserializer` now uses a small-map fast path: collect up to 8 key/value pairs into an array and return `PersistentArrayMap.createAsIfByAssoc(...)`, falling back to transient `PersistentHashMap` only for larger objects. This matches the benchmark's nested-object-heavy workload and improved throughput materially.
