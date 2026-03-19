@@ -16,6 +16,19 @@ import java.util.Map;
 
 public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, Object>> implements ContextualDeserializer {
 
+  private static boolean uniqueStringKeys(Object[] result, int size) {
+    int limit = size << 1;
+    for (int i = 0; i < limit; i += 2) {
+      String key = (String) result[i];
+      for (int j = i + 2; j < limit; j += 2) {
+        if (key.equals(result[j])) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   private static boolean addSeenKey(String[] seenKeys, String key) {
     int mask = seenKeys.length - 1;
     int index = key.hashCode() & mask;
@@ -78,7 +91,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         size++;
         if (_stringKeys && !hasDuplicateStringKeys) {
           if (seenKeys == null) {
-            if (size == 8) {
+            if (size == 9) {
               seenKeys = new String[32];
               for (int j = 0; j < i; j += 2) {
                 addSeenKey(seenKeys, (String) entries[j]);
@@ -188,6 +201,11 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
               && !((String) result[8]).equals(result[10])
               && !((String) result[8]).equals(result[12])
               && !((String) result[10]).equals(result[12])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        case 8:
+          if (uniqueStringKeys(result, size)) {
             return (Map<String, Object>) new PersistentArrayMap(result);
           }
           break;
