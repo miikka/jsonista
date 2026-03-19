@@ -91,8 +91,38 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
     }
 
     Object[] result = Arrays.copyOf(entries, size << 1);
-    if (_stringKeys && size >= 5 && !hasDuplicateStringKeys) {
-      return (Map<String, Object>) new PersistentArrayMap(result);
+    if (_stringKeys) {
+      switch (size) {
+        case 0:
+        case 1:
+          return (Map<String, Object>) new PersistentArrayMap(result);
+        case 2:
+          if (!((String) result[0]).equals(result[2])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        case 3:
+          if (!((String) result[0]).equals(result[2])
+              && !((String) result[0]).equals(result[4])
+              && !((String) result[2]).equals(result[4])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        case 4:
+          if (!((String) result[0]).equals(result[2])
+              && !((String) result[0]).equals(result[4])
+              && !((String) result[0]).equals(result[6])
+              && !((String) result[2]).equals(result[4])
+              && !((String) result[2]).equals(result[6])
+              && !((String) result[4]).equals(result[6])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        default:
+          if (!hasDuplicateStringKeys) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+      }
     }
     return (Map<String, Object>) PersistentArrayMap.createAsIfByAssoc(result);
   }
