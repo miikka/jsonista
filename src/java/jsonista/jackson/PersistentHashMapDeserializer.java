@@ -94,9 +94,13 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
             if (size == 9) {
               seenKeys = new String[32];
               for (int j = 0; j < i; j += 2) {
-                addSeenKey(seenKeys, (String) entries[j]);
+                if (!addSeenKey(seenKeys, (String) entries[j])) {
+                  hasDuplicateStringKeys = true;
+                }
               }
-              hasDuplicateStringKeys = !addSeenKey(seenKeys, fieldName);
+              if (!hasDuplicateStringKeys) {
+                hasDuplicateStringKeys = !addSeenKey(seenKeys, fieldName);
+              }
             }
           } else if (!addSeenKey(seenKeys, fieldName)) {
             hasDuplicateStringKeys = true;
