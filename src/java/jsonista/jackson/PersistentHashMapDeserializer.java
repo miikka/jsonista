@@ -118,6 +118,64 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
             return (Map<String, Object>) new PersistentArrayMap(result);
           }
           break;
+        case 5:
+          if (!((String) result[0]).equals(result[2])
+              && !((String) result[0]).equals(result[4])
+              && !((String) result[0]).equals(result[6])
+              && !((String) result[0]).equals(result[8])
+              && !((String) result[2]).equals(result[4])
+              && !((String) result[2]).equals(result[6])
+              && !((String) result[2]).equals(result[8])
+              && !((String) result[4]).equals(result[6])
+              && !((String) result[4]).equals(result[8])
+              && !((String) result[6]).equals(result[8])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        case 6:
+          if (!((String) result[0]).equals(result[2])
+              && !((String) result[0]).equals(result[4])
+              && !((String) result[0]).equals(result[6])
+              && !((String) result[0]).equals(result[8])
+              && !((String) result[0]).equals(result[10])
+              && !((String) result[2]).equals(result[4])
+              && !((String) result[2]).equals(result[6])
+              && !((String) result[2]).equals(result[8])
+              && !((String) result[2]).equals(result[10])
+              && !((String) result[4]).equals(result[6])
+              && !((String) result[4]).equals(result[8])
+              && !((String) result[4]).equals(result[10])
+              && !((String) result[6]).equals(result[8])
+              && !((String) result[6]).equals(result[10])
+              && !((String) result[8]).equals(result[10])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
+        case 7:
+          if (!((String) result[0]).equals(result[2])
+              && !((String) result[0]).equals(result[4])
+              && !((String) result[0]).equals(result[6])
+              && !((String) result[0]).equals(result[8])
+              && !((String) result[0]).equals(result[10])
+              && !((String) result[0]).equals(result[12])
+              && !((String) result[2]).equals(result[4])
+              && !((String) result[2]).equals(result[6])
+              && !((String) result[2]).equals(result[8])
+              && !((String) result[2]).equals(result[10])
+              && !((String) result[2]).equals(result[12])
+              && !((String) result[4]).equals(result[6])
+              && !((String) result[4]).equals(result[8])
+              && !((String) result[4]).equals(result[10])
+              && !((String) result[4]).equals(result[12])
+              && !((String) result[6]).equals(result[8])
+              && !((String) result[6]).equals(result[10])
+              && !((String) result[6]).equals(result[12])
+              && !((String) result[8]).equals(result[10])
+              && !((String) result[8]).equals(result[12])
+              && !((String) result[10]).equals(result[12])) {
+            return (Map<String, Object>) new PersistentArrayMap(result);
+          }
+          break;
         default:
           if (!hasDuplicateStringKeys) {
             return (Map<String, Object>) new PersistentArrayMap(result);
