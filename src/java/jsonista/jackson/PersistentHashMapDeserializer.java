@@ -44,13 +44,13 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
   @Override
   @SuppressWarnings("unchecked")
   public Map<String, Object> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-    Object[] entries = new Object[16];
+    Object[] entries = new Object[32];
     int size = 0;
     while (p.nextToken() != JsonToken.END_OBJECT) {
       Object key = _keyDeserializer.deserializeKey(p.getCurrentName(), ctxt);
       p.nextToken();
       Object value = _valueDeserializer.deserialize(p, ctxt);
-      if (size < 8) {
+      if (size < 16) {
         int i = size << 1;
         entries[i] = key;
         entries[i + 1] = value;
