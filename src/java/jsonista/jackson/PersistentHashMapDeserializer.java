@@ -63,7 +63,7 @@ public class PersistentHashMapDeserializer extends StdDeserializer<Map<String, O
         size++;
         if (_stringKeys && !hasDuplicateStringKeys) {
           if (seenKeys == null) {
-            if (size == 5) {
+            if (size == 7) {
               seenKeys = new HashSet<>(16);
               for (int j = 0; j < i; j += 2) {
                 seenKeys.add((String) entries[j]);
