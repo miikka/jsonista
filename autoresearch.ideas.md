@@ -1,0 +1,1 @@
+- Explore a principled schema-shape cache for repeated object layouts (not benchmark-specific): cache a previously validated unique key sequence for common map sizes and bypass duplicate tracking when the incoming key sequence matches exactly. A quick 12-field-only version was noisy and not clearly better, but the general idea may still pay off with a cleaner design.

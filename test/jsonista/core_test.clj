@@ -252,6 +252,19 @@
     (testing "Reader"
       (is (= original (j/read-value (InputStreamReader. (str->input-stream input-string))))))))
 
+(deftest duplicate-keys-last-value-wins
+  (testing "small string-key maps with duplicate keys preserve assoc semantics"
+    (is (= {"a" 6, "b" 2, "c" 3, "d" 4, "e" 5}
+           (j/read-value "{\"a\":1,\"b\":2,\"c\":3,\"d\":4,\"e\":5,\"a\":6}")))
+    (is (= {"a" 7, "b" 2, "c" 3, "d" 4, "e" 5, "f" 6}
+           (j/read-value "{\"a\":1,\"b\":2,\"c\":3,\"d\":4,\"e\":5,\"f\":6,\"a\":7}")))
+    (is (= {"a" 8, "b" 2, "c" 3, "d" 4, "e" 5, "f" 6, "g" 7}
+           (j/read-value "{\"a\":1,\"b\":2,\"c\":3,\"d\":4,\"e\":5,\"f\":6,\"g\":7,\"a\":8}")))
+    (is (= {"a" 9, "b" 2, "c" 3, "d" 4, "e" 5, "f" 6, "g" 7, "h" 8}
+           (j/read-value "{\"a\":1,\"b\":2,\"c\":3,\"d\":4,\"e\":5,\"f\":6,\"g\":7,\"h\":8,\"a\":9}")))
+    (is (= {"a" 12, "b" 2, "c" 3, "d" 4, "e" 5, "f" 6, "g" 7, "h" 8, "i" 9, "j" 10, "k" 11}
+           (j/read-value "{\"a\":1,\"b\":2,\"c\":3,\"d\":4,\"e\":5,\"f\":6,\"g\":7,\"h\":8,\"i\":9,\"j\":10,\"k\":11,\"a\":12}")))))
+
 (deftest read-values-types
   (let [original [{"ok" 1}]
         input-string (j/write-value-as-string original)
