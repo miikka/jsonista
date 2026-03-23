@@ -1,12 +1,42 @@
 {:benchmarks [{:name :encode
                :ns jsonista.jmh
-               :fn [encode-data-json encode-cheshire encode-jsonista encode-jackson #_encode-jsonista-fast]
+               :fn [#_encode-data-json #_encode-cheshire encode-jsonista #_encode-jackson #_encode-jsonista-fast]
                :args [:state/edn]}
               {:name :decode
                :ns jsonista.jmh
-               :fn [decode-data-json decode-cheshire decode-jsonista decode-jackson #_decode-jsonista-fast]
+               :fn [#_decode-data-json #_decode-cheshire decode-jsonista #_decode-jackson #_decode-jsonista-fast]
                :args [:state/json]}]
  :states {:json {:fn jsonista.jmh/json-data, :args [:param/size]}
           :edn {:fn jsonista.jmh/edn-data, :args [:param/size]}}
- :params {:size ["10b" "100b" "1k" "10k" "100k"]}
+ :params {:size ["json10b" "json100b" "json1k" "json10k" "json100k",
+                 "nativejson-benchmark/canada",
+                 "nativejson-benchmark/citm_catalog",
+                 "nativejson-benchmark/twitter"
+                 "json-size-benchmark/circleciblank"
+                 "json-size-benchmark/circlecimatrix"
+                 "json-size-benchmark/commitlintbasic"
+                 "json-size-benchmark/commitlint"
+                 "json-size-benchmark/epr"
+                 "json-size-benchmark/eslintrc"
+                 "json-size-benchmark/esmrc"
+                 "json-size-benchmark/geojson"
+                 "json-size-benchmark/githubfundingblank"
+                 "json-size-benchmark/githubworkflow"
+                 "json-size-benchmark/gruntcontribclean"
+                 "json-size-benchmark/imageoptimizerwebjob"
+                 "json-size-benchmark/jsonereversesort"
+                 "json-size-benchmark/jsonesort"
+                 "json-size-benchmark/jsonfeed"
+                 "json-size-benchmark/jsonresume"
+                 "json-size-benchmark/netcoreproject"
+                 "json-size-benchmark/nightwatch"
+                 "json-size-benchmark/openweathermap"
+                 "json-size-benchmark/openweatherroadrisk"
+                 "json-size-benchmark/packagejson"
+                 "json-size-benchmark/packagejsonlintrc"
+                 "json-size-benchmark/sapcloudsdkpipeline"
+                 "json-size-benchmark/travisnotifications"
+                 "json-size-benchmark/tslintbasic"
+                 "json-size-benchmark/tslintextend"
+                 "json-size-benchmark/tslintmulti"]}
  :options {:jmh/default {:fork {:jvm {:append-args ["-Dclojure.compiler.direct-linking=true"]}}}}}
