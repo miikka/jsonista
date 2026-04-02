@@ -23,7 +23,7 @@
 ;; Memory:                16 GB
 ;;
 
-(defn json-data [size] (slurp (str "dev-resources/json" size ".json")))
+(defn json-data [size] (slurp (str "dev-resources/" size ".json")))
 (defn edn-data [size] (cheshire/parse-string (json-data size)))
 
 (defn encode-data-json [x] (json/write-str x))
